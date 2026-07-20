@@ -1,0 +1,296 @@
+import React, { useState } from 'react';
+import { RefreshCw, CheckCircle, BookOpen, Eye } from 'lucide-react';
+
+const quizData = {
+  "國語": {
+    1: { text: "『馬』和『鳥』的部首，一樣都是『火』部？", type: "tf", answer: "X" },
+    2: { text: "『三姑六婆』原指中國女性的職業？", type: "tf", answer: "O" },
+    3: { text: "成語「五臟六腑」，五臟是指心、肝、脾、肺、腎，請問以下哪個是「六腑」的其中之一？", type: "mc", options: ["〈1〉胰臟", "〈2〉盲腸", "〈3〉膀胱"], answer: "〈3〉膀胱" },
+    4: { text: "「唐詩三百首」是由哪個朝代的人所編輯的？", type: "mc", options: ["〈1〉唐朝", "〈2〉宋朝", "〈3〉清朝"], answer: "〈3〉清朝" },
+    5: { text: "「詩聖」是杜甫，「詩仙」是李白，那誰又被稱為「師佛」？", type: "text", answer: "王維" },
+    6: { text: "成語『東施效顰』中的『顰』是指哪一個動作？", type: "text", answer: "皺眉" }
+  },
+  "英語": {
+    3: { text: "Ｋｅｔｃｈｕｐ的意思是什麼？", type: "mc", options: ["（１）番茄醬", "（２）投手", "（３）帆船"], answer: "（１）番茄醬" },
+    4: { text: "以下哪個選項屬於人體『器官』？", type: "mc", options: ["（１）ｔｈｉｃｋ", "（２）ｃｈｉｃｋ", "（３）ｃｈｉｎ"], answer: "（３）ｃｈｉｎ" },
+    5: { text: "白雪公主叫Snow White，請問白馬王子叫什麼？", type: "text", answer: "Prince Charming" },
+    6: { text: "捷運的英文縮寫是MRT，那請問捷運的英文全名是什麼？", type: "text", answer: "Mass Rapid Transit" }
+  },
+  "數學": {
+    1: { text: "２／３比３／４大？", type: "tf", answer: "X" },
+    2: { text: "在除法計算中，餘數一定大於除數？", type: "tf", answer: "X" },
+    3: { text: "平行四邊形的每一個邊都可以叫做？", type: "mc", options: ["（１）底", "（２）高", "（３）寬"], answer: "（１）底" },
+    4: { text: "所謂的一刻鐘是指？", type: "mc", options: ["1. 15分鐘", "2. 30分鐘", "3.一小時"], answer: "1. 15分鐘" },
+    5: { text: "自來水公司以『度』來計算水量，１度等於多少立方公尺的水？", type: "text", answer: "１" },
+    6: { text: "在圓周上任選11的點，把這些點連接起來，一共可連多少條線？", type: "text", answer: "55條" }
+  },
+  "自然與生活科技": {
+    1: { text: "挑選小黃瓜的秘訣是外表越刺越好而且越直的小黃瓜口感月清脆？", type: "tf", answer: "O" },
+    2: { text: "犀牛都是迎著風、站著睡，藉由嗅覺與聽覺，保持警覺？", type: "tf", answer: "X", explanation: "ＰＳ：背著風" },
+    3: { text: "大肚魚是用什麼方式繁殖的？", type: "mc", options: ["（１）胎生", "（２）卵生", "（３）卵胎生"], answer: "（３）卵胎生" },
+    4: { text: "ㄧ天當中的哪個時候，公園的空氣『含氧量』最高？", type: "mc", options: ["（１）清晨", "（２）中午", "（３）傍晚"], answer: "（３）傍晚" },
+    5: { text: "在月球上十公斤重的人，回到地球上會是幾公斤？", type: "text", answer: "60公斤" },
+    6: { text: "下雨天時總是先看到閃電才聽到雷聲，為什麼？", type: "text", answer: "光速比音速還快" }
+  },
+  "社會": {
+    3: { text: "台語的『胖』指的是麵包，這個發音最早原自？", type: "mc", options: ["（１）日語", "（２）西班牙語", "（３）葡萄牙語"], answer: "（３）葡萄牙語" },
+    4: { text: "東港在屏東，南港在台北，北港在雲林；請問西港在哪裡？", type: "mc", options: ["〈1〉台南", "〈2〉屏東", "〈3〉新竹"], answer: "〈1〉台南" },
+    5: { text: "請以北至南依序排列台灣名山？〈1〉阿里山 〈2〉八卦山 〈3〉鐵砧山 〈4〉半屏山", type: "text", answer: "〈3〉、〈2〉、〈1〉、〈4〉" },
+    6: { text: "世界上第一個以帆船繞行地球一週的人是麥哲倫，以他名字命名的海峽位在哪一洲？", type: "text", answer: "南美洲" }
+  },
+  "藝術": {
+    1: { text: "寶寶最愛聽的『搖籃曲』，作曲者是音樂之父『巴哈』？", type: "tf", answer: "X" },
+    2: { text: "童話『賣火柴的女孩』，在劃下第1根火柴時看到豐盛的食物？", type: "tf", answer: "O" },
+    3: { text: "呼拉圈中的『呼拉』是源自夏威夷語，它的意思是？", type: "mc", options: ["（１）圓圈圈", "（２）歡呼語", "（３）舞蹈"], answer: "（３）舞蹈" },
+    4: { text: "廟會中常見的舞龍舞獅，當中的舞獅是哪個朝代傳入中國的？", type: "mc", options: ["〈1〉元朝", "〈2〉唐朝", "〈3〉漢朝"], answer: "〈3〉漢朝" },
+    5: { text: "排灣族是台灣第三大原住民，他們的『祖靈祭』每幾年會舉行一次？", type: "text", answer: "５年" },
+    6: { text: "『剪刀石頭布』最早源自於哪一個國家？", type: "text", answer: "中國" }
+  },
+  "綜合活動": {
+    1: { text: "洗完澎澎後，手會皺皺的是因為『角質層』吸收水分，使得細胞膨脹？", type: "tf", answer: "O" },
+    2: { text: "全世界的『母親節』都是五月的第二個禮拜天？", type: "tf", answer: "X" },
+    3: { text: "台灣的棒球運動是由哪一國人引進的？", type: "mc", options: ["（１）日本人", "（２）美國人", "（３）荷蘭人"], answer: "（１）日本人" },
+    4: { text: "以下那種野生動物屬於『夜行性』？", type: "mc", options: ["（１）野兔", "（２）山豬", "（３）野狗"], answer: "（１）野兔" },
+    5: { text: "迪士尼經典卡通人物米老鼠養的寵物較什麼名字？", type: "text", answer: "布魯托" },
+    6: { text: "據傳『火藥』是中國道士研發仙丹時，意外發明的但中國是自那個朝代開始流行煙火表演？", type: "text", answer: "宋朝" }
+  },
+  "健康與體育": {
+    1: { text: "「捐血一袋，救人一命」，捐血需年滿18歲才可進行？", type: "tf", answer: "X" },
+    2: { text: "『水母漂』是頭在水中時，要憋氣憋到受不了，才可以慢慢吐氣，以免浪費體力？", type: "tf", answer: "X" },
+    3: { text: "人會不自覺的眨眼睛，最主要的功能是因為？", type: "mc", options: ["（１）保持眼球的濕潤", "（２）展現放電的風采", "（３）無異識反射動作"], answer: "（１）保持眼球的濕潤" },
+    4: { text: "ＣＰＲ練習對象『甦醒安妮』，她的名稱由來是因為發明者？", type: "mc", options: ["（１）自己叫安妮", "（２）太太叫安妮", "（３）女兒叫安妮"], answer: "（３）女兒叫安妮" },
+    5: { text: "人體中唯一可以隨意識運動，又稱『隨意肌』的是哪一個肌？", type: "text", answer: "骨骼肌" },
+    6: { text: "世界上第一支『刷毛牙刷』出自哪個國家？", type: "text", answer: "中國" }
+  }
+};
+
+export default function App() {
+  const [currentView, setCurrentView] = useState('home');
+  const [activeQuestion, setActiveQuestion] = useState(null);
+  const [answeredQuestions, setAnsweredQuestions] = useState(new Set());
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  const handleGradeClick = (subject, grade) => {
+    const questionData = quizData[subject][grade];
+    if (questionData) {
+      setActiveQuestion({ subject, grade, ...questionData });
+      setSelectedOption(null);
+      setShowAnswer(false);
+      setCurrentView('question');
+    }
+  };
+
+  const handleAnswerComplete = () => {
+    if (activeQuestion) {
+      setAnsweredQuestions(prev => {
+        const newSet = new Set(prev);
+        newSet.add(`${activeQuestion.subject}-${activeQuestion.grade}`);
+        return newSet;
+      });
+    }
+    setCurrentView('home');
+    setActiveQuestion(null);
+  };
+
+  const handleResetClick = () => {
+    setShowResetConfirm(true);
+  };
+
+  const confirmReset = () => {
+    setAnsweredQuestions(new Set()); 
+    setShowResetConfirm(false);
+  };
+
+  const cancelReset = () => {
+    setShowResetConfirm(false);
+  };
+
+  const getGradeLabel = (grade) => {
+    const gradeMap = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六' };
+    return `${gradeMap[grade]}年級`;
+  };
+
+  if (currentView === 'question' && activeQuestion) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-8 font-sans">
+        <div className="max-w-4xl w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 sm:p-12 flex flex-col items-center text-center">
+          
+          <div className="inline-flex items-center justify-center bg-blue-100 text-blue-800 px-6 py-2 rounded-full font-bold text-xl sm:text-2xl mb-8">
+            <span className="mr-3">{activeQuestion.subject}</span>
+            <span className="text-blue-600 px-3 border-l-2 border-blue-300">
+              {getGradeLabel(activeQuestion.grade)}
+            </span>
+          </div>
+          
+          <h2 className="text-3xl sm:text-4xl font-bold leading-normal sm:leading-relaxed mb-10 text-slate-800 tracking-wide">
+            {activeQuestion.text}
+          </h2>
+
+          {/* 選項區塊 (低年級是非題, 中年級選擇題) */}
+          {activeQuestion.type !== 'text' && (
+            <div className={`w-full max-w-2xl mb-10 grid gap-4 ${activeQuestion.type === 'tf' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {(activeQuestion.type === 'tf' ? ['O', 'X'] : activeQuestion.options).map((opt, idx) => {
+                let btnClass = "px-6 py-4 rounded-2xl text-2xl font-bold border-2 transition-all duration-200 ";
+                
+                if (showAnswer) {
+                  // 顯示答案後的樣式狀態
+                  if (opt === activeQuestion.answer) {
+                    btnClass += "bg-green-500 border-green-600 text-white shadow-lg shadow-green-500/30 scale-105"; // 正確答案
+                  } else if (opt === selectedOption) {
+                    btnClass += "bg-red-500 border-red-600 text-white shadow-md"; // 點錯的選項
+                  } else {
+                    btnClass += "bg-slate-100 border-slate-200 text-slate-400 opacity-60"; // 其他未選的錯誤選項
+                  }
+                } else {
+                  // 尚未顯示答案時的作答狀態
+                  if (opt === selectedOption) {
+                    btnClass += "bg-blue-500 border-blue-600 text-white shadow-lg shadow-blue-500/30 -translate-y-1";
+                  } else {
+                    btnClass += "bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-blue-300 hover:shadow";
+                  }
+                }
+
+                return (
+                  <button
+                    key={idx}
+                    disabled={showAnswer}
+                    onClick={() => setSelectedOption(opt)}
+                    className={btnClass}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* 解答顯示區塊 (專為文字題及額外補充解釋設計) */}
+          {showAnswer && (
+            <div className="mb-10 p-6 bg-amber-50 border-2 border-amber-200 rounded-2xl w-full max-w-2xl animate-in fade-in zoom-in duration-300">
+              <div className="text-amber-800 font-bold text-xl mb-2">正確解答</div>
+              <div className="text-3xl font-black text-amber-600">{activeQuestion.answer}</div>
+              {activeQuestion.explanation && (
+                <div className="mt-3 text-lg text-amber-700">{activeQuestion.explanation}</div>
+              )}
+            </div>
+          )}
+          
+          <div className="flex gap-4">
+            {!showAnswer && (
+              <button 
+                onClick={() => setShowAnswer(true)}
+                className="inline-flex items-center justify-center px-8 py-4 text-xl font-bold text-slate-700 transition-all duration-200 bg-slate-100 rounded-2xl hover:bg-slate-200 border border-slate-300 focus:outline-none"
+              >
+                <Eye className="w-6 h-6 mr-3" />
+                顯示答案
+              </button>
+            )}
+            
+            <button 
+              onClick={handleAnswerComplete}
+              className="inline-flex items-center justify-center px-10 py-4 text-xl font-bold text-white transition-all duration-200 bg-emerald-500 rounded-2xl hover:bg-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-500/50 shadow-lg hover:shadow-emerald-500/30 hover:-translate-y-1 active:translate-y-0"
+            >
+              <CheckCircle className="w-6 h-6 mr-3" />
+              回答完畢
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 md:p-8 font-sans">
+      <div className="max-w-7xl mx-auto">
+        
+        {/* 頂部標題與控制列 */}
+        <div className="flex flex-col md:flex-row justify-between items-center mb-10 gap-6">
+          <div className="flex items-center gap-4">
+            <div className="bg-blue-600 text-white p-3 rounded-2xl shadow-md">
+              <BookOpen size={36} />
+            </div>
+            <h1 className="text-3xl md:text-5xl font-bold text-slate-800 tracking-tight">
+              內容組命運小學堂
+            </h1>
+          </div>
+          
+          <button 
+            onClick={handleResetClick}
+            className="flex items-center gap-2 px-6 py-3 bg-white text-slate-700 hover:bg-slate-50 font-bold rounded-xl transition-all duration-200 border border-slate-200 shadow-sm hover:shadow active:scale-95"
+          >
+            <RefreshCw size={20} className="text-blue-500" />
+            遊戲重置
+          </button>
+        </div>
+
+        {/* 自訂義重置確認視窗 */}
+        {showResetConfirm && (
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-white p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center">
+              <h3 className="text-2xl font-bold text-slate-800 mb-3">確認重置？</h3>
+              <p className="text-slate-600 mb-8">
+                這將會清除所有題目的作答紀錄，恢復為可點擊狀態。
+              </p>
+              <div className="flex gap-4 justify-center">
+                <button
+                  onClick={cancelReset}
+                  className="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition-colors"
+                >
+                  取消
+                </button>
+                <button
+                  onClick={confirmReset}
+                  className="flex-1 py-3 rounded-xl bg-red-500 text-white font-bold hover:bg-red-600 transition-colors shadow-md shadow-red-500/20"
+                >
+                  確定重置
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 科目與年級按鈕區塊 */}
+        <div className="space-y-6 pb-12">
+          {Object.entries(quizData).map(([subject, gradesObj]) => (
+            <div 
+              key={subject} 
+              className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/60 flex flex-col md:flex-row gap-6 items-center md:items-start transition-all hover:shadow-md border-l-4 border-l-blue-500"
+            >
+              <div className="w-full md:w-32 shrink-0 flex items-center justify-center md:justify-start md:pt-2">
+                <span className="text-2xl font-bold text-slate-700">
+                  {subject}
+                </span>
+              </div>
+              
+              <div className="flex-1 flex flex-wrap gap-3 justify-center md:justify-start">
+                {Object.keys(gradesObj).sort().map((grade) => {
+                  const isAnswered = answeredQuestions.has(`${subject}-${grade}`);
+                  return (
+                    <button
+                      key={grade}
+                      onClick={() => handleGradeClick(subject, grade)}
+                      disabled={isAnswered}
+                      className={`
+                        relative px-6 py-4 rounded-xl font-bold text-lg transition-all duration-200
+                        ${isAnswered 
+                          ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' 
+                          : 'bg-blue-50 text-blue-700 border border-blue-200 cursor-pointer hover:bg-blue-600 hover:text-white hover:border-blue-600 hover:shadow-lg hover:shadow-blue-500/30 hover:-translate-y-1 active:translate-y-0'
+                        }
+                      `}
+                    >
+                      {getGradeLabel(grade)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        
+      </div>
+    </div>
+  );
+}
